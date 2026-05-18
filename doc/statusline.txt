@@ -1,0 +1,214 @@
+*statusline.nvim*  Focused Neovim statusline
+
+==============================================================================
+CONTENTS                                                   *statusline-contents*
+
+1. Introduction ...................................... |statusline-introduction|
+2. Installation ........................................ |statusline-installation|
+3. Configuration ...................................... |statusline-configuration|
+4. Built-in blocks ........................................... |statusline-blocks|
+5. Modules .................................................. |statusline-modules|
+6. Testing .................................................. |statusline-testing|
+
+==============================================================================
+1. Introduction                                       *statusline-introduction*
+
+statusline.nvim installs an active statusline that shows the current mode, file
+context, diagnostics, git branch, marks, search state, selections, and prose word
+counts while keeping inactive windows compact.
+
+It is intentionally small and opinionated: call setup() and get a complete
+statusline without composing sections or installing icon/statusline dependencies.
+
+==============================================================================
+2. Installation                                       *statusline-installation*
+
+Example with lazy.nvim: >lua
+  {
+    'gabrielgnsilva/statusline.nvim',
+    opts = {}, -- required for lazy.nvim to call setup()
+  }
+<
+
+In lazy.nvim, `opts = {}` makes lazy call `require('statusline').setup({})`
+automatically. Without `opts` or a custom `config`, the plugin can still load,
+but `setup()` is not called.
+
+==============================================================================
+3. Configuration                                     *statusline-configuration*
+
+Configure with the default options: >lua
+  require('statusline').setup({})
+<
+
+Override only the options you want to customize: >lua
+  require('statusline').setup({
+    path = {
+      max_length = 60,
+      head_segments = 1,
+      tail_segments = 2,
+      fallback = 'parent_file',
+      symbols = {
+        modified = '[M]',
+        readonly = '[R]',
+        unnamed = '󰈔',
+        newfile = '󰝒',
+      },
+    },
+    file = {
+      symbols = {
+        ['*'] = '',
+        size = '󰈔',
+        lua = '',
+        markdown = '',
+      },
+    },
+    diagnostics = {
+      symbols = {
+        error = ' ',
+        warn = ' ',
+        info = ' ',
+        hint = ' ',
+      },
+    },
+    git = {
+      symbols = {
+        branch = '',
+      },
+    },
+    mode_icons = {
+      n = { icon = ' ', label = 'NORMAL' },
+      i = { icon = '', label = 'INSERT' },
+    },
+  })
+<
+
+Path options                                             *statusline-path*
+
+path.max_length ~
+  Maximum display width before path shortening is applied.
+
+path.strategy ~
+  Path shortening strategy. Currently supports `head_tail`.
+
+path.head_segments ~
+  Number of leading path segments kept before the ellipsis.
+
+path.tail_segments ~
+  Number of trailing path segments kept after the ellipsis.
+
+path.fallback ~
+  Fallback when the shortened path is still too long. Supports `parent_file`
+  or `filename`.
+
+path.symbols ~
+  Symbols for `modified`, `readonly`, `unnamed`, and `newfile` states.
+
+File symbols                                        *statusline-file-symbols*
+
+file.symbols ~
+  Filetype icons keyed by `vim.bo.filetype`. `*` is the fallback icon and
+  `size` is used by the file-size block.
+
+Diagnostics                                        *statusline-diagnostics*
+
+diagnostics.symbols ~
+  Symbols shown before `error`, `warn`, `info`, and `hint` diagnostic counts.
+
+Git                                                        *statusline-git*
+
+git.symbols.branch ~
+  Symbol shown before the current git branch.
+
+Mode icons                                          *statusline-mode-icons*
+
+mode_icons ~
+  Mode metadata keyed by Neovim mode. Each entry has an `icon` and `label`.
+
+==============================================================================
+4. Built-in blocks                                          *statusline-blocks*
+
+The default active statusline is arranged as: >
+  [mode] | [file_type] [file_path] | [diagnostics] | [file_size]    [git_branch] | [mark_m] | [search_count] | [selection_count] | [word_count] line:col percent
+<
+
+mode ~
+  Current editor mode using mode_icons. Example: ` NORMAL`.
+
+file_type ~
+  Filetype icon from file.symbols, falling back to file.symbols['*']. Example:
+  ``.
+
+file_path ~
+  Relative path with shortening plus modified, readonly, unnamed, or new-file
+  state. Example: `lua/.../config.lua [M]`.
+
+diagnostics ~
+  Current-buffer diagnostic counts ordered by error, warning, info, then hint.
+  Example: ` 1  2`.
+
+file_size ~
+  Current file size, hidden for missing/new files. Example: `󰈔 1.5 KB`.
+
+git_branch ~
+  Current Git branch, cached briefly to avoid repeated shell lookups while
+  rendering. Example: ` main`.
+
+mark_m ~
+  Location of the global `M` mark when set. Example: `[@] notes.md:42`.
+
+search_count ~
+  Current search progress or no-match state for recent searches. Example:
+  `/term [1/3]`.
+
+selection_count ~
+  Selected line and character counts in visual modes. Example: `3L 17C`.
+
+word_count ~
+  Word count for Markdown and AsciiDoc buffers. Example: `120 words`.
+
+Inactive windows use a compact layout with the file path, file state flags,
+filetype icon, cursor location, and progress percentage.
+
+Notes                                                   *statusline-notes*
+
+Git branch detection requires the git executable. Branch names are cached by
+repository root for a few seconds to avoid repeated lookups while rendering the
+statusline.
+
+The default symbols are Nerd Font glyphs. Override path.symbols, file.symbols,
+diagnostics.symbols, git.symbols, or mode_icons if your font does not include
+them.
+
+==============================================================================
+5. Modules                                                 *statusline-modules*
+
+`lua/statusline.lua` ~
+  Public entrypoint. Exposes `setup()` and the active configuration.
+
+`lua/statusline/config.lua` ~
+  Default options, option merging, and validation.
+
+`lua/statusline/statusline.lua` ~
+  Statusline layouts, autocommands, and highlight setup.
+
+`lua/statusline/blocks.lua` ~
+  Built-in block loading and rendering.
+
+`lua/statusline/blocks/*.lua` ~
+  Built-in block implementations.
+
+==============================================================================
+6. Testing                                                 *statusline-testing*
+
+From the plugin directory: >
+  git clone --depth 1 https://github.com/nvim-lua/plenary.nvim /tmp/plenary.nvim
+  make test
+<
+
+Or point the test runner at an existing Plenary checkout: >
+  PLENARY_DIR=/path/to/plenary.nvim make test
+<
+
+==============================================================================
+vim:tw=78:ts=8:noet:ft=help:norl:

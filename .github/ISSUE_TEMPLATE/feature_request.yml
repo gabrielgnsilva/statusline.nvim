@@ -1,0 +1,56 @@
+name: Feature Request
+description: Suggest an improvement
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Please explain the problem, desired behavior, and any trade-offs.
+  - type: checkboxes
+    attributes:
+      label: Did you check the docs and existing issues?
+      description: Please confirm before submitting.
+      options:
+        - label: I have read the README and help docs
+          required: true
+        - label: I have searched the existing issues
+          required: true
+  - type: dropdown
+    attributes:
+      label: Area
+      description: Which part of the plugin would this improve?
+      options:
+        - Runtime code
+        - Configuration
+        - Tests
+        - GitHub Actions / CI
+        - Documentation
+        - Installation / plugin manager setup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: Problem
+      description: What user problem would this solve?
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: Proposed solution
+      description: Describe the change you would like to see.
+  - type: textarea
+    validations:
+      required: false
+    attributes:
+      label: Alternatives considered
+      description: Describe any alternative solutions or trade-offs you considered.
+  - type: textarea
+    validations:
+      required: false
+    attributes:
+      label: Additional context
+      description: Add links, examples, screenshots, or prior art from other Neovim plugins.
